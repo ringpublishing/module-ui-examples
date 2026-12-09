@@ -40,6 +40,23 @@ export const STORY_DETAIL_QUERY = `
     }
 `;
 
+export const STORY_TEXT_QUERY = `
+    query GetStoryText($id: UUID!) {
+        story(id: $id) {
+            id
+            title
+            leads { text }
+            content {
+                blocks {
+                    __typename
+                    ... on HeadingBlock { text }
+                    ... on ParagraphBlock { text }
+                }
+            }
+        }
+    }
+`;
+
 export const STORY_NOTES_QUERY = `
     query GetStoryNotes($filter: NoteFilterInput) {
         # Example module: pagination is intentionally omitted for presentation purposes.

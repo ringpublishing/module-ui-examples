@@ -6,6 +6,7 @@ import {
     STORIES_QUERY,
     STORY_DETAIL_QUERY,
     STORY_NOTES_QUERY,
+    STORY_TEXT_QUERY,
     UPDATE_NOTE_MUTATION
 } from './queries.js';
 import type {
@@ -22,6 +23,8 @@ import type {
     StoryNotesApiResponse,
     StoryNote,
     StoryRow,
+    StoryText,
+    StoryTextApiResponse,
     UpdateNoteArgs,
     UpdateNoteResponse
 } from './types.js';
@@ -114,6 +117,18 @@ export const storiesApi = createApi({
             transformResponse: (response: StoryDetailsApiResponse) =>
                 getResponseData(response).story
         }),
+        getStoryText: builder.query<StoryText | null, string>({
+            query: (id) => ({
+                url: '',
+                method: 'POST',
+                body: {
+                    query: STORY_TEXT_QUERY,
+                    variables: { id }
+                }
+            }),
+            transformResponse: (response: StoryTextApiResponse) =>
+                getResponseData(response).story
+        }),
         getStoryNotes: builder.query<StoryNote[], string>({
             providesTags: (result, error, storyId) => {
                 void result;
@@ -199,6 +214,8 @@ export const storiesApi = createApi({
 
 export const {
     useGetStoriesQuery,
+    useLazyGetStoriesQuery,
+    useLazyGetStoryTextQuery,
     useGetPublicationStatusesQuery,
     useGetStoryDetailQuery,
     useGetStoryNotesQuery,

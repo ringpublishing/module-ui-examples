@@ -4,8 +4,9 @@ description: >
   This skill should be used when the user is developing, scaffolding or
   modifying the code of a Ring Publishing module: using RingSDK (user profile
   and capabilities, TopBar, dialogs, toasts, openApp navigation, slots and
-  extensions, user settings, WebMCP tools), Ring UI components, or asking how a
-  module reads its instance configuration. It covers module implementation only;
+  extensions, user settings, WebMCP tools, agents of Ring Agents through hooks
+  and channels, Ring Chat), Ring UI components, or asking how a module reads its
+  instance configuration. It covers module implementation only;
   talking to Ring public APIs, Management Console setup and running the module
   locally have their own skills.
 ---
@@ -255,7 +256,77 @@ RingSDK.api.logs.sendUIEvent({
 
 ### AI agent tools (WebMCP)
 
-A module can expose its actions to AI agents with `RingSDK.api.webMCP.registerTool`. Register only operations that are safe to trigger programmatically, and unregister a tool when the view that owns it unmounts. Descriptor format and examples: [Ring SDK for UI](https://developer.ringpublishing.com/reference/ring-sdk-ui.html#ringsdk-api-webmcp).
+A module can expose its actions to AI agents with `RingSDK.api.webMCP`. Its two methods are `registerTool()` and `getTools()` of `document.modelContext` in the [WebMCP draft](https://webmachinelearning.github.io/webmcp/); the types are the draft's own, `WebMCP` from `@ringpublishing/ui-sdk-types`. Register only operations that are safe to trigger programmatically.
+
+```tsx
+useEffect(() => {
+    const view = new AbortController();
+
+    RingSDK.api.webMCP.registerTool({
+        name: 'get_article',
+        description: 'Retrieves an article by its id.',
+        inputSchema: { type: 'object', properties: { articleId: { type: 'string' } }, required: ['articleId'] },
+        annotations: { readOnlyHint: true },
+        execute: async ({ articleId }) => ({ content: [{ type: 'text', text: JSON.stringify(await fetchArticle(articleId)) }] })
+    }, { signal: view.signal }).catch((error: unknown) => {
+        // A registration the view left before it finished rejects with the abort's reason, which is not a failure.
+        if (!view.signal.aborted) {
+            console.error('The tool was not registered', error);
+        }
+    });
+
+    // Aborting the signal takes the tool back; there is no unregisterTool().
+    return (): void => view.abort();
+}, []);
+```
+
+- `registerTool()` rejects for a tool that is not valid, for example a name the module has already registered or a name outside ASCII letters, digits, `_`, `-` and `.`.
+- `execute(input)` runs in the module and answers with an MCP result, `content` and `isError`.
+- A tool lives as long as the module's page, or until its signal aborts.
+- `getTools()` lists the module's own tools.
+- Ring Chat gives its agent the tools of the module the user has open, and runs their calls in the module. A tool that does something significant or not reversible, one that publishes, sends or deletes, sets `annotations: { consequentialHint: true }`: Ring Chat then asks the user on the card of the call, and `execute` runs only after the user approves.
+
+Full reference: [Ring SDK for UI](https://developer.ringpublishing.com/reference/ring-sdk-ui.html#ringsdk-api-webmcp).
+
+### Agents of Ring Agents
+
+A module reaches AI agents through `RingSDK.api.agents` by naming what it needs, never an agent: a hook or a channel, defined in the Ring Agents panel or installed there from a plugin, and bound there to the agent that serves it (a hook with its prompt).
+
+- **A hook** is a task with a contract. `runHook({ hook, values, signal })` sends values that fit the hook's input schema and resolves with `outcome` (`success`, `interrupt` or `cancelled`) and, on success, `result`, already checked against the hook's output schema. The module writes no prompt and parses no text. A failed run rejects; aborting `signal` cancels the run on the server.
+- **A channel** is a conversation. `openChannel({ channel, threadId, context, tools })` gives an AG-UI agent whose runs all carry the page's `context` and the module's `tools`; `abortRun()` cancels a run on the server, and `threadId` with `connectAgent()` reopens a thread.
+- **The module's tools** are never run by Ring Agents. A run that calls one finishes with `outcome` `success` and the call open: execute it, add a `tool` message with the result and run the agent again, with the same tools.
+- **A channel's reads:** `getChannel({ channel })` gives the channel with its starting prompts, or `null` where the module has none; `listChannelThreads({ channel })` lists the person's conversations and `archiveChannelThread({ channel, threadId })` puts one away.
+
+Hooks and channels need nothing set up for the module, and its users need no capability of Ring Agents. `createHttpAgent({ agentId })` still calls one agent by its id, but it ties the module to one agent of one client and needs the `can_invoke_agents` capability for every user, so prefer a hook or a channel. Guide and examples: [Use Ring Agents in a module](https://developer.ringpublishing.com/howto/build-a-module/use-ring-agents.html).
+
+### Ring Chat
+
+Ring Chat is the chat panel of Ring Publishing: the robot in the top bar opens it next to the module the user has open, and the user talks there to an agent. The module adds no chat of its own, only the tools of its page, registered in WebMCP as above.
+
+`RingSDK.api.chat` lets the module follow the panel and lead the user to it, for example with a button next to a chart that asks about that chart:
+
+```tsx
+const [canAsk, setCanAsk] = useState(false);
+
+useEffect(() => {
+    const show = ({ isAvailable, isOpen }: RingChatState): void => setCanAsk(isAvailable && !isOpen);
+    // Listen first and read after it, so no change falls between the two.
+    const stop = RingSDK.api.chat.onStateChange(show);
+
+    RingSDK.api.chat.getState().then(show, console.error);
+
+    return stop;
+}, []);
+
+const askAboutChart = (): Promise<void> => RingSDK.api.chat.appendMessage({ text: 'Explain the drop in page views on Tuesday.' });
+```
+
+- `getState()` resolves with `{ isAvailable, isOpen }`, and `onStateChange(listener)` calls the listener with it after every change and returns the function that stops it. `isAvailable` says that the chat can be opened in the module; it may turn `true` shortly after the module has loaded.
+- `open({ mode })` opens the panel as the robot does, as the user left it or in the mode `'sidebar'` or `'expanded'`, and `close()` closes it. `open()` rejects where the chat is not available.
+- `appendMessage({ text, send })` opens the chat and writes the text into its composer, for the user to read, change and send; with `send: true` it is sent at once as the user's message. It resolves when the text is there or the message is sent, not with the answer: code that needs a result runs a hook, with `RingSDK.api.agents.runHook()`. It rejects where the chat is not available, and with `send: true` while a run goes on, an approval waits or the browser is offline.
+- Only the module the user has open uses it. In *external mode*, an application opened with `openApp`, a slot or an extension, every method rejects and `onStateChange()` throws, so do not call it there.
+
+Full reference: [Ring SDK for UI](https://developer.ringpublishing.com/reference/ring-sdk-ui.html#ringsdk-api-chat).
 
 ## 4. Ring UI components
 

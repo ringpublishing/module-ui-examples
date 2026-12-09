@@ -1,17 +1,16 @@
-import { Alert, Link, Stack, TextField } from '@mui/material';
+import { Stack, TextField } from '@mui/material';
 import { type ReactElement, useCallback, useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { config } from '../../../config.js';
-import { useCreateNoteMutation, useGetStoryNotesQuery } from '../shared/stories-api.js';
-import CommentAgent from './comment-agent.js';
+import { useCreateNoteMutation, useGetStoryDetailQuery, useGetStoryNotesQuery } from '../shared/stories-api.js';
+import CommentChecker from './comment-check.js';
 
 const StoryAddNote = (): ReactElement => {
     const { storyId = '' } = useParams<{ storyId: string; }>();
     const [text, setText] = useState('');
     const [createNote, { isLoading }] = useCreateNoteMutation();
-    const { agents } = config;
-    // The notes are only context for the agent; without one the view does not fetch them.
-    const { data: notes = [], isLoading: notesLoading } = useGetStoryNotesQuery(storyId, { skip: !storyId || !agents.agentId });
+    // The view shows neither: the story's title and its comments are what the check of the comment is given.
+    const { data: story } = useGetStoryDetailQuery(storyId, { skip: !storyId });
+    const { data: notes } = useGetStoryNotesQuery(storyId, { skip: !storyId });
 
     const handleAdd = useCallback(async (): Promise<void> => {
         try {
@@ -61,26 +60,12 @@ const StoryAddNote = (): ReactElement => {
                 onChange={(event): void => setText(event.target.value)}
                 disabled={isLoading}
             />
-            {agents.agentId
-                ? (
-                    <CommentAgent
-                        agentId={agents.agentId}
-                        comment={text}
-                        notes={notes}
-                        notesLoading={notesLoading}
-                        storyId={storyId}
-                    />
-                )
-                : (
-                    <Alert severity="info">
-                        AI help with the comment is off. To turn it on, put the id of an agent in{' '}
-                        <code>src/config.ts</code>; see{' '}
-                        <Link href="https://developer.ringpublishing.com/howto/build-a-module/use-ring-agents.html" target="_blank" rel="noopener">
-                            Use Ring Agents in a module
-                        </Link>
-                        .
-                    </Alert>
-                )}
+            <CommentChecker
+                comment={text}
+                notes={notes}
+                storyTitle={story?.title}
+                onSuggestionUse={setText}
+            />
         </Stack>
     );
 };

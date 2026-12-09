@@ -6,6 +6,7 @@ import type { PublicationStatus } from '../shared/types.js';
 import { COLUMNS } from './columns.js';
 import StoryDetail from './components/story-detail.js';
 import StoryFilters from './components/story-filters.js';
+import { useStoryTools } from './use-story-tools.js';
 
 const StoryBrowser = (): ReactElement => {
     const [publicationFilter, setPublicationFilter] = useState<PublicationStatus | ''>('');
@@ -18,6 +19,7 @@ const StoryBrowser = (): ReactElement => {
         phrase
     });
     const { data: publicationStatuses = [] } = useGetPublicationStatusesQuery();
+    useStoryTools(publicationStatuses, setPublicationFilter);
 
     const handleRowClick: GridEventListener<'rowClick'> = (params): void => {
         setSelectedStoryId(params.row.id);

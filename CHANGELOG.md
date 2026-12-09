@@ -1,6 +1,14 @@
 # CHANGELOG
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## 0.5.0 - 2026-12-07
+### Added
+- [@rmusial2]: The `example-module-agents` plugin: the `check-comment` hook and its agent, installed in the Ring Agents panel from this repository.
+- [@rmusial2]: The `ring-module-development` skill describes agents of Ring Agents through hooks and channels, and Ring Chat: `RingSDK.api.chat`, with which a module follows the chat panel, opens it and gives it a message in the user's name, and the approval Ring Chat asks the user for before a WebMCP tool with `consequentialHint`.
+### Changed
+- [@rmusial2]: The example uses Ring Agents through a hook instead of an agent's id: `check-comment` checks a comment in the add-comment view. A story's detail asks Ring Chat about the story with `RingSDK.api.chat.appendMessage()`, offered only while the chat is available in the module (`getState()` and `onStateChange()`), and Ring Chat's agent reads and finds stories with the page's tools, registered in WebMCP. `@ringpublishing/ui-sdk-types` moved from `~1.3.0` to `~1.6.0`.
+- [@rmusial2]: The `ring-module-development` skill describes `RingSDK.api.webMCP` as `registerTool(tool, { signal })` and `getTools()` of `document.modelContext` in the WebMCP draft: a tool is taken back by aborting its signal, as there is no `unregisterTool()`.
+
 ## 0.4.0 - 2026-10-27
 ### Added
 - [@rmusial2]: The add-comment view can ask an AI agent of Ring Agents whether the comment is on topic, new and clear, and talk it over in the same thread. It shows how a module runs an agent through `RingSDK.api.agents` with plain AG-UI; the agent's id goes in `src/config.ts`, and without it the view works as before.

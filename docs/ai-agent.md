@@ -1,35 +1,57 @@
-# AI help with a comment
+# Ring Agents and Ring Chat
 
-How the add-comment view works with an AI agent, and how to connect one of your own. Back to the [README](../README.md).
+How the example module works with AI agents: a hook of Ring Agents, and Ring Chat. Back to the [README](../README.md).
 
 ## What it is
 
-Ring Agents is the part of Ring Publishing where editors set up AI agents: assistants that read stories, answer questions and run small workflows, with the tools and the prompts they need. A module can hand work to such an agent instead of calling a language model itself.
+- A **hook** of Ring Agents is a task with a contract: a name, a prompt, a schema of the values the module sends and a schema of the result it gets back. The module sends the values and reads a result that Ring Agents has already checked against the schema, so it writes no prompt, names no agent and parses no text. The prompt and the agent live in Ring Agents and can change without a release of the module.
+- **Ring Chat** is the chat panel of Ring Publishing, opened from the top bar. Its agent can use the tools the module registers in WebMCP, and the module can open the chat and give it a message in the user's name.
 
-This example plugs one into the add-comment view. While writing a comment on a story, the editor can ask the agent whether the comment is clear and on topic, and talk it over before posting. What the agent checks is decided by its system prompt in the Ring Agents panel, not by the module's code, so editors can change it without a new release of the module.
+The API is described in [Use Ring Agents in a module](https://developer.ringpublishing.com/howto/build-a-module/use-ring-agents.html).
 
-## How it works
+## The hook: checking a comment
 
-The module sends the agent a message with the story id and the comment, as a chat would. The agent reads the story itself, with its own tools. The story's existing comments go along as context, so the agent can tell when a comment repeats one.
+In the add-comment view, **Check** in the comment check runs the `check-comment` hook with `RingSDK.api.agents.runHook()`. The values carry everything the agent needs, so the agent needs no tools of its own:
 
-The answer streams into the view as the agent writes it, a run can be stopped, and the editor can reply: the reply goes on with the same thread, so the agent remembers what it said. All of it is plain [AG-UI](https://docs.ag-ui.com), which `RingSDK` gives the module ready to use.
+| Value | What it is |
+|---|---|
+| `storyTitle` | the title of the story |
+| `comment` | the comment as it is written so far |
+| `existingComments` | the comments already on the story, each with `author`, `createdAt` and `text` |
 
-The code is in `src/features/stories/comments/`: `use-comment-agent.ts` runs the agent, `comment-agent.tsx` shows the conversation. The API is described in [Use Ring Agents in a module](https://developer.ringpublishing.com/howto/build-a-module/use-ring-agents.html).
+The result is an object: a `verdict`, `ok` or `needs_work`, a `reason` and, with `needs_work`, a `suggestion` - the comment rewritten. The view shows the verdict as a chip with the reason under it, and **Use the suggestion** puts the rewritten comment into the field. Once the comment is changed, the result is no longer shown, as it was for the earlier text.
 
-The wording of the message lives in the module. When it should live in the panel instead, so that editors can change it without a release of the module, Ring Agents has **actions**: a prompt with placeholders, kept next to the agent, which the module runs with `runAction()` giving only the values. The page above describes them.
+`runHook()` resolves with how the run ended, in `outcome`: the view shows a result for `success` and a short message for anything else. A run that fails rejects, and the view shows the error's message. **Stop** aborts the `AbortSignal` the hook was run with, which cancels the run in Ring Agents too.
 
-## Connecting your own agent
+The code is in `src/features/stories/comments/`: `use-comment-check.ts` runs the hook, `comment-check.tsx` shows its result.
 
-1. Grant the module the `agents-invoke` API, the same way as Content API (see [Setting up](setup.md)).
+## Ring Chat: asking about a story
 
-2. In the Ring Agents panel, create an agent whose system prompt says what to check, for example:
+While the Story Browser is open, it registers three tools with `RingSDK.api.webMCP.registerTool()`:
 
-   ```text
-   You check comments editors want to leave on stories. Read the story with your tools and compare the comment with the comments already left on it. Say in two sentences whether it is on topic, new and clear enough to act on, starting with OK or Not OK.
-   ```
+- `read_story` returns a story's title, leads and text blocks from Content API;
+- `search_stories` finds stories by a phrase and, optionally, a publication status, without changing the list;
+- `filter_stories` sets the publication status filter of the story list.
 
-   For the agent to read the story itself, give it a tool that fetches a story by its id.
+In a story's detail, **Ask Ring Chat** is shown only while Ring Chat is available in the module (`isAvailable` of `RingSDK.api.chat.getState()`, followed with `onStateChange()`). It calls `RingSDK.api.chat.appendMessage()` with a question about the story and `send: true`. Ring Chat opens and sends the question as the user's message; its agent reads the story with `read_story` and answers. The user can go on with the conversation in the chat: "find similar stories", "show only published ones".
 
-3. Put the agent's id, shown in the panel, in `src/config.ts`.
+```ts
+await RingSDK.api.chat.appendMessage({
+    text: `Summarize the story "${story.title}" (id ${story.id}) in three sentences.`,
+    send: true
+});
+```
 
-Without the id the view says where to set it, and the rest of the example works as before.
+Without `send`, the text is only written into the chat's input, for the user to change and send. Where the chat cannot take the message, the call rejects and the view shows a toast.
+
+The code is in `src/features/stories/story-browser/`: `use-story-tools.ts` defines and registers the tools, `use-ring-chat-available.ts` follows whether the chat is available, `components/story-detail.tsx` asks Ring Chat.
+
+## Running it
+
+The module needs no API granted for it, and its users no capability of Ring Agents: a hook takes none, and Ring Chat needs nothing from the module.
+
+In the Ring Agents panel, open **Plugins**, add the marketplace `ringpublishing/module-ui-examples` and install the `example-module-agents` plugin. It brings the agent `comment-checker` and the `check-comment` hook; its files are in [`plugins/example-module-agents/`](../plugins/example-module-agents). Choose a model for the agent if the panel asks for one.
+
+A hook is bound for one module, so the plugin cannot bind `check-comment` to yours. Bind it in the panel: for your module, the agent `comment-checker` and the prompt in the comment of [`bindings.yaml`](../plugins/example-module-agents/com.ringpublishing.agents/bindings.yaml).
+
+Without the hook the rest of the example works as before: the comment check says the hook is not set up and points here; any other failure shows the error of the run.

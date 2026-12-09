@@ -16,7 +16,7 @@ To run and test this module against a real Ring environment, you need:
 
 4. **A development variant** of the module's vhost in Ring Accelerator with **Upstream type: Dev tunnel**, so that the platform can serve the module from your machine. See [Running locally](#running-locally).
 
-5. **An AI agent (optional):** the add-comment view can ask an agent of Ring Agents about the comment. This needs an agent in the Ring Agents panel, the `agents-invoke` API granted to the module, and the agent's id in `src/config.ts`. See [AI help with a comment](ai-agent.md). Without it the rest of the example works as before.
+5. **Ring Agents (optional):** the add-comment view checks a comment with a hook of Ring Agents. It needs the `example-module-agents` plugin of this repository installed in the Ring Agents panel, and the hook bound to your module there. See [Ring Agents and Ring Chat](ai-agent.md). Without it the rest of the example works as before.
 
 Without the module configuration and these permissions, the example cannot access Content API through the Ring API Gateway. For setup details, see the `/ring-module-configuration` skill.
 

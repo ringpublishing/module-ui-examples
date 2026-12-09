@@ -1,0 +1,23 @@
+# A hook is bound for one module, by the module's code name, so this plugin cannot bind check-comment to yours. Bind
+# it in the Ring Agents panel with the agent comment-checker and the prompt below, or, in your own copy of this plugin,
+# put the entry, uncommented, in place of `[]` and set your module's code name.
+bindings: []
+#  - hook: check-comment
+#    module: <your-module-code-name>
+#    agent: comment-checker
+#    prompt: |
+#      Check a comment an editor is about to leave on a story.
+#
+#      Title of the story: {{storyTitle}}
+#
+#      The comment:
+#
+#      {{comment}}
+#
+#      The comments already on the story, as JSON with the author, the time and the text of each:
+#
+#      {{existingComments}}
+#
+#      Decide whether the comment is on topic, new and clear enough to act on. The verdict is `ok` when it can be
+#      posted as it is and `needs_work` when it should be changed first. Give the reason in one or two sentences and,
+#      with `needs_work`, the suggestion: the comment rewritten so that it would be `ok`.

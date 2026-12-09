@@ -1,0 +1,43 @@
+name: check-comment
+displayName: Check a comment
+description: Judges a comment an editor is about to leave on a story. Its prompt and agent are set by a binding.
+inputSchema:
+  type: object
+  properties:
+    storyTitle:
+      type: string
+      description: Title of the story the comment is for.
+    comment:
+      type: string
+      description: The comment as the editor has written it so far.
+    existingComments:
+      type: array
+      description: The comments already on the story.
+      items:
+        type: object
+        properties:
+          author:
+            type: string
+          createdAt:
+            type: string
+          text:
+            type: string
+        required: [author, createdAt, text]
+        additionalProperties: false
+  required: [storyTitle, comment, existingComments]
+  additionalProperties: false
+outputSchema:
+  type: object
+  properties:
+    verdict:
+      type: string
+      enum: [ok, needs_work]
+      description: ok when the comment can be posted as it is, needs_work when it should be changed first.
+    reason:
+      type: string
+      description: Why, in one or two sentences, in the language of the comment.
+    suggestion:
+      type: string
+      description: The comment rewritten so that it would be ok. Only with needs_work.
+  required: [verdict, reason]
+  additionalProperties: false

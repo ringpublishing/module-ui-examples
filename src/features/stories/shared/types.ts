@@ -11,6 +11,14 @@ export interface StoryNode {
     image: { url: string; } | null;
 }
 
+// What a story says, as the Content API has it: the agent reads it as JSON.
+export interface StoryText {
+    id: string;
+    title: string;
+    leads: Array<{ text: string | null; }>;
+    content: Array<{ blocks: Array<{ __typename: string; text?: string | null; }>; }>;
+}
+
 export interface StoryRow {
     id: string;
     title: string;
@@ -48,6 +56,10 @@ export type PublicationStatusesApiResponse = GraphQLResponse<{
 
 export type StoryDetailsApiResponse = GraphQLResponse<{
     story: StoryNode | null;
+}>;
+
+export type StoryTextApiResponse = GraphQLResponse<{
+    story: StoryText | null;
 }>;
 
 export type StoryNotesApiResponse = GraphQLResponse<{

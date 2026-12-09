@@ -4,7 +4,7 @@
     "name": "Ring Publishing",
     "url": "https://github.com/ringpublishing"
   },
-  "description": "Skills for extending Ring Publishing with modules, maintained alongside the official module example so they stay in step with working code.",
+  "description": "Skills for extending Ring Publishing with modules, maintained alongside the official module example so they stay in step with working code, and the Ring Agents resources of that example.",
   "plugins": [
     {
       "name": "ring-publishing-integrations",
@@ -17,6 +17,18 @@
         "ring-module",
         "ringsdk",
         "accelerator"
+      ]
+    },
+    {
+      "name": "example-module-agents",
+      "displayName": "Example Module Agents",
+      "source": "./plugins/example-module-agents",
+      "strict": false,
+      "description": "The Ring Agents side of the example module: the check-comment hook and its agent, comment-checker. Installed in the Ring Agents panel, not in a coding assistant.",
+      "keywords": [
+        "ring-publishing",
+        "ring-agents",
+        "example"
       ]
     }
   ]

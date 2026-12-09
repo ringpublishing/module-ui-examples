@@ -6,7 +6,7 @@ Two things for anyone building a module for the [Ring Publishing](https://ringpu
 
 ## The example module
 
-A standalone UI application loaded from the Ring menu. It lists stories from Content API, manages their comments, and lets an AI agent of Ring Agents help with a comment while it is written. On the way it shows how a module uses `RingSDK`, calls Ring APIs through the `/_api` bridge and builds its screens from Ring UI components.
+A standalone UI application loaded from the Ring menu. It lists stories from Content API, manages their comments, and works with AI agents: a hook of Ring Agents checks a comment while it is written, and Ring Chat answers questions about the open story with the page's WebMCP tools. On the way it shows how a module uses `RingSDK`, calls Ring APIs through the `/_api` bridge and builds its screens from Ring UI components.
 
 Ring Publishing is a modular editorial platform: independent **Module Applications** are loaded inside the TopBar shell, each in the context of a **Space** (an isolated environment within a client organisation), and reach Ring APIs through the Ring API Gateway. This module is one of them.
 
@@ -20,7 +20,7 @@ npm run dev
 
 - [Setting up](docs/setup.md) - the account, the module registration, the API permissions and the dev tunnel
 - [What the example demonstrates](docs/walkthrough.md) - the flow screen by screen, and what it deliberately leaves out
-- [AI help with a comment](docs/ai-agent.md) - the agent behind the add-comment view, and how to connect your own
+- [Ring Agents and Ring Chat](docs/ai-agent.md) - how the comment check and the question to Ring Chat work, and the plugin that brings the hook to Ring Agents
 
 ## The skills
 
@@ -37,7 +37,7 @@ Describe what you want to build - the agent maps your requirements to Ring platf
 
 ## Installing the skills
 
-**Install as a plugin** - the skills stay in this repository, so an update reaches every project that has the plugin installed. The repository is both the marketplace and the plugin; the skills are read from `.agents/skills/`.
+**Install as a plugin** - the skills stay in this repository, so an update reaches every project that has the plugin installed. The repository is both the marketplace and the plugin; the skills are read from `.agents/skills/`. The marketplace lists one more plugin, `example-module-agents`, which is not for a coding assistant: it is installed in the Ring Agents panel, to run the example module (see [Ring Agents and Ring Chat](docs/ai-agent.md)).
 
 ```bash
 # Claude Code
@@ -65,7 +65,7 @@ The canonical documentation is the [Ring Publishing developer guide](https://dev
 | Tutorials for what the example does: TopBar, dialogs, calling APIs, slots and extensions | [Build a module](https://developer.ringpublishing.com/howto/build-a-module/index.html) |
 | Every `RingSDK` method and the `RingSDK.constants` values | [Ring SDK for UI](https://developer.ringpublishing.com/reference/ring-sdk-ui.html) |
 | Which APIs a module can call, their codenames, `/_api` paths and Space types | [Public API catalog](https://developer.ringpublishing.com/reference/public-api-catalog.html) |
-| Running AI agents of Ring Agents from a module: actions, streaming, stopping a run | [Use Ring Agents in a module](https://developer.ringpublishing.com/howto/build-a-module/use-ring-agents.html) |
+| Working with AI agents of Ring Agents from a module: hooks, channels, tools of the module, stopping a run | [Use Ring Agents in a module](https://developer.ringpublishing.com/howto/build-a-module/use-ring-agents.html) |
 | Per-instance configuration, per-user settings and the module definition | [Module configuration](https://developer.ringpublishing.com/topics/module-configuration/index.html) |
 | Groups, capabilities and what UI Proxy checks | [Permission model](https://developer.ringpublishing.com/topics/permissions/index.html) |
 | Modules with a backend of their own | [Authenticating your module's backend](https://developer.ringpublishing.com/topics/public-api/backend-integration.html) |
