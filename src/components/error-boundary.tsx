@@ -1,5 +1,5 @@
-import { Refresh } from '@mui/icons-material';
 import { Placeholder, PlaceholderVariant } from '@ringpublishing/mui-components';
+import { RefreshCw } from 'lucide-react';
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 
 interface Props {
@@ -40,12 +40,8 @@ export class ErrorBoundary extends Component<Props, State> {
                 }}
                 buttons={[
                     {
-                        children: (
-                            <>
-                                <Refresh sx={{ mr: 1 }} />
-                                Refresh
-                            </>
-                        ),
+                        children: 'Refresh',
+                        startIcon: <RefreshCw />,
                         color: 'primary',
                         variant: 'contained',
                         onClick: (): void => window.location.reload()

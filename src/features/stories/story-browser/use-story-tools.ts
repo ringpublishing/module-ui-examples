@@ -7,7 +7,7 @@ import type { PublicationStatus } from '../shared/types.js';
 
 // What a tool answers with: an MCP result of one text.
 interface ToolResult {
-    content: { type: 'text'; text: string; }[];
+    content: { type: 'text'; text: string }[];
     isError?: boolean;
 }
 
@@ -75,7 +75,7 @@ export function useStoryTools(
                 required: ['publicationStatus']
             },
             execute: ({ publicationStatus }): Promise<ToolResult> => {
-                const filter = publicationStatus === ALL_STATUSES ? '' : publicationStatuses.find((status) => status === publicationStatus);
+                const filter = publicationStatus === ALL_STATUSES ? '' : publicationStatuses.find(status => status === publicationStatus);
 
                 if (filter === undefined) {
                     return Promise.resolve({ ...text(`"${String(publicationStatus)}" is not a publication status of the list.`), isError: true });
@@ -106,6 +106,6 @@ export function useStoryTools(
             });
         });
 
-        return () => view.abort();
+        return (): void => view.abort();
     }, [publicationStatuses, tools]);
 }

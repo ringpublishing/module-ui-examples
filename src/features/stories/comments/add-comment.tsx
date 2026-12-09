@@ -5,7 +5,7 @@ import { useCreateNoteMutation, useGetStoryDetailQuery, useGetStoryNotesQuery } 
 import CommentChecker from './comment-check.js';
 
 const StoryAddNote = (): ReactElement => {
-    const { storyId = '' } = useParams<{ storyId: string; }>();
+    const { storyId = '' } = useParams<{ storyId: string }>();
     const [text, setText] = useState('');
     const [createNote, { isLoading }] = useCreateNoteMutation();
     // The view shows neither: the story's title and its comments are what the check of the comment is given.
@@ -45,7 +45,7 @@ const StoryAddNote = (): ReactElement => {
         ]);
     }, [handleAdd, isLoading, text]);
 
-    useEffect(() => () => {
+    useEffect(() => (): void => {
         void RingSDK.api.topBar.setActions([]);
     }, []);
 

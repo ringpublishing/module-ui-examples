@@ -1,6 +1,5 @@
-import SmartToyOutlined from '@mui/icons-material/SmartToyOutlined';
-import StopCircleOutlined from '@mui/icons-material/StopCircleOutlined';
-import { Alert, Box, Button, Chip, type ChipProps, LinearProgress, Link, Paper, Stack, Typography } from '@mui/material';
+import { Alert, Box, Button, Chip, type ChipProps, LinearProgress, Link, Paper, Stack, Typography, useTheme } from '@mui/material';
+import { Bot, CircleStop } from 'lucide-react';
 import { type ReactElement, useState } from 'react';
 import type { StoryNote } from '../shared/types.js';
 import { type CommentCheck, HOOK, useCommentCheck } from './use-comment-check.js';
@@ -22,6 +21,7 @@ const VERDICTS: Record<CommentCheck['verdict'], Pick<ChipProps, 'color' | 'label
 
 const CommentChecker = ({ comment, notes, onSuggestionUse, storyTitle }: CommentCheckerProps): ReactElement => {
     const { check, error, isRunning, missing, result: lastResult, stop } = useCommentCheck();
+    const theme = useTheme();
     const [checkedComment, setCheckedComment] = useState('');
     // A result is for the comment as it was checked: once the editor changes the comment, it is not shown, so the
     // suggestion never replaces text the agent has not seen.
@@ -39,7 +39,8 @@ const CommentChecker = ({ comment, notes, onSuggestionUse, storyTitle }: Comment
         <Paper variant="outlined" sx={{ p: 2 }}>
             <Stack spacing={2}>
                 <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
-                    <SmartToyOutlined color="action" />
+                    {/* What the agent does takes the theme's AI colour, so the editor tells it from the rest of the view. */}
+                    <Bot color={theme.palette.ai.main} />
                     <Stack sx={{ flex: 1, minWidth: 0 }}>
                         <Typography variant="subtitle2">Comment check</Typography>
                         <Typography variant="body2" color="text.secondary">
@@ -51,7 +52,8 @@ const CommentChecker = ({ comment, notes, onSuggestionUse, storyTitle }: Comment
                         ? (
                             <Button
                                 variant="outlined"
-                                startIcon={<StopCircleOutlined />}
+                                color="ai"
+                                startIcon={<CircleStop />}
                                 onClick={stop}
                                 sx={{ flexShrink: 0 }}
                             >
@@ -61,6 +63,7 @@ const CommentChecker = ({ comment, notes, onSuggestionUse, storyTitle }: Comment
                         : (
                             <Button
                                 variant="outlined"
+                                color="ai"
                                 disabled={storyTitle === undefined || !notes || !comment.trim()}
                                 onClick={handleCheck}
                                 sx={{ flexShrink: 0 }}
@@ -69,25 +72,31 @@ const CommentChecker = ({ comment, notes, onSuggestionUse, storyTitle }: Comment
                             </Button>
                         )}
                 </Stack>
-                {isRunning && <LinearProgress />}
+                {isRunning && <LinearProgress color="inherit" sx={{ color: 'ai.main' }} />}
                 {error && <Alert severity="error">{error}</Alert>}
                 {missing && (
                     <Alert severity="info">
-                        Ring Agents has no hook <code>{HOOK}</code> for this module yet. Set it up in the Ring Agents panel, as{' '}
+                        Ring Agents has no hook
+                        {' '}
+                        <code>{HOOK}</code>
+                        {' '}
+                        for this module yet. Set it up in the Ring Agents panel, as
+                        {' '}
                         <Link href={SETUP} target="_blank" rel="noopener">Ring Agents in the example</Link>
-                        {' '}describes.
+                        {' '}
+                        describes.
                     </Alert>
                 )}
                 {result && (
                     <Stack spacing={1} sx={{ alignItems: 'flex-start' }}>
-                        <Chip size="small" {...VERDICTS[result.verdict]} />
+                        <Chip variant="tag" {...VERDICTS[result.verdict]} />
                         <Typography variant="body2">{result.reason}</Typography>
                         {suggestion && (
                             <>
-                                <Box sx={{ alignSelf: 'stretch', bgcolor: 'action.hover', borderRadius: 1, px: 2, py: 1 }}>
+                                <Box sx={{ alignSelf: 'stretch', background: theme.palette.gradients.ai.surface, borderRadius: 1, px: 2, py: 1 }}>
                                     <Typography variant="body2" sx={{ whiteSpace: 'pre-wrap' }}>{suggestion}</Typography>
                                 </Box>
-                                <Button size="small" onClick={(): void => onSuggestionUse(suggestion)}>
+                                <Button size="small" color="ai" onClick={(): void => onSuggestionUse(suggestion)}>
                                     Use the suggestion
                                 </Button>
                             </>

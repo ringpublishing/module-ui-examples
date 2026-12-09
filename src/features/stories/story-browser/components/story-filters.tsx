@@ -36,7 +36,7 @@ const StoryFilters = ({
                     displayEmpty={true}
                 >
                     <MenuItem value="">All statuses</MenuItem>
-                    {publicationStatuses.map((status) => (
+                    {publicationStatuses.map(status => (
                         <MenuItem key={status} value={status}>{status}</MenuItem>
                     ))}
                 </Select>

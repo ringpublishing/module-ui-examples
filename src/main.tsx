@@ -1,3 +1,9 @@
+// The Ring theme sets text in Inter but does not load it; these are the weights its typography uses.
+import '@fontsource/inter/300.css';
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/500.css';
+import '@fontsource/inter/600.css';
+import '@fontsource/inter/700.css';
 import { PaletteMode, useMediaQuery } from '@mui/material';
 import { LicenseInfo } from '@mui/x-license';
 import { ThemeConfig } from '@ringpublishing/mui-components';

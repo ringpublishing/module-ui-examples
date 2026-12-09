@@ -20,9 +20,9 @@ const getPublicationStatusColor = (status: PublicationStatus): ChipProps['color'
 
 const renderPublicationStatus = (status: PublicationStatus): ReactElement => (
     <Chip
+        variant="tag"
         label={status}
         color={getPublicationStatusColor(status)}
-        size="small"
     />
 );
 

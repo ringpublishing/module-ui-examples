@@ -8,15 +8,15 @@ export interface StoryNode {
     id: string;
     title: string;
     publication: Publication | null;
-    image: { url: string; } | null;
+    image: { url: string } | null;
 }
 
 // What a story says, as the Content API has it: the agent reads it as JSON.
 export interface StoryText {
     id: string;
     title: string;
-    leads: Array<{ text: string | null; }>;
-    content: Array<{ blocks: Array<{ __typename: string; text?: string | null; }>; }>;
+    leads: Array<{ text: string | null }>;
+    content: Array<{ blocks: Array<{ __typename: string; text?: string | null }> }>;
 }
 
 export interface StoryRow {
@@ -34,7 +34,7 @@ export interface StoryNote {
     id: string;
     text: string;
     status: string;
-    system: { creationTime: string; creator: { id: string; name: string; }; };
+    system: { creationTime: string; creator: { id: string; name: string } };
 }
 
 export interface GraphQLError {
@@ -47,11 +47,11 @@ export interface GraphQLResponse<T> {
 }
 
 export type StoriesApiResponse = GraphQLResponse<{
-    stories: { edges: Array<{ node: StoryNode; }>; };
+    stories: { edges: Array<{ node: StoryNode }> };
 }>;
 
 export type PublicationStatusesApiResponse = GraphQLResponse<{
-    __type: { enumValues: Array<{ name: PublicationStatus; }>; } | null;
+    __type: { enumValues: Array<{ name: PublicationStatus }> } | null;
 }>;
 
 export type StoryDetailsApiResponse = GraphQLResponse<{
@@ -63,18 +63,18 @@ export type StoryTextApiResponse = GraphQLResponse<{
 }>;
 
 export type StoryNotesApiResponse = GraphQLResponse<{
-    notes: { edges: Array<{ node: StoryNote; }>; };
+    notes: { edges: Array<{ node: StoryNote }> };
 }>;
 
 export interface NoteMutationPayload {
     affectedId: string | null;
-    errors: Array<{ message: string; }> | null;
+    errors: Array<{ message: string }> | null;
 }
 
-export type CreateNoteResponse = GraphQLResponse<{ createNote: NoteMutationPayload; }>;
-export type UpdateNoteResponse = GraphQLResponse<{ updateNote: NoteMutationPayload; }>;
+export type CreateNoteResponse = GraphQLResponse<{ createNote: NoteMutationPayload }>;
+export type UpdateNoteResponse = GraphQLResponse<{ updateNote: NoteMutationPayload }>;
 
-type NoteMutationArgs = { id: string; userId: string; storyId: string; };
-export type UpdateNoteArgs = NoteMutationArgs & { text: string; };
+type NoteMutationArgs = { id: string; userId: string; storyId: string };
+export type UpdateNoteArgs = NoteMutationArgs & { text: string };
 export type DeleteNoteArgs = NoteMutationArgs;
-export type CreateNoteArgs = { text: string; targetId: string; userId: string; };
+export type CreateNoteArgs = { text: string; targetId: string; userId: string };

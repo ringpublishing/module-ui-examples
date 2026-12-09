@@ -55,7 +55,7 @@ const getResponseData = <T>({ data, errors }: GraphQLResponse<T>): T => {
     return data;
 };
 
-const getAffectedId = (affectedId: string | null, errors: Array<{ message: string; }> | null): string => {
+const getAffectedId = (affectedId: string | null, errors: Array<{ message: string }> | null): string => {
     if (errors?.length) {
         throw new Error(errors.map(({ message }) => message).join(', '));
     }
@@ -80,7 +80,7 @@ export const storiesApi = createApi({
     reducerPath: 'storiesApi',
     baseQuery: fetchBaseQuery({ baseUrl: '/_api/content/v2' }),
     tagTypes: ['StoryNotes'],
-    endpoints: (builder) => ({
+    endpoints: builder => ({
         getStories: builder.query<StoryRow[], StoriesQueryParams>({
             query: ({ publicationFilter, phrase }) => ({
                 url: '',
@@ -94,7 +94,7 @@ export const storiesApi = createApi({
                 }
             }),
             transformResponse: (response: StoriesApiResponse) =>
-                getResponseData(response).stories.edges.map((edge) => mapStoryToRow(edge.node))
+                getResponseData(response).stories.edges.map(edge => mapStoryToRow(edge.node))
         }),
         getPublicationStatuses: builder.query<PublicationStatus[], void>({
             query: () => ({
@@ -106,7 +106,7 @@ export const storiesApi = createApi({
                 getResponseData(response).__type?.enumValues.map(({ name }) => name) ?? []
         }),
         getStoryDetail: builder.query<StoryNode | null, string>({
-            query: (id) => ({
+            query: id => ({
                 url: '',
                 method: 'POST',
                 body: {
@@ -118,7 +118,7 @@ export const storiesApi = createApi({
                 getResponseData(response).story
         }),
         getStoryText: builder.query<StoryText | null, string>({
-            query: (id) => ({
+            query: id => ({
                 url: '',
                 method: 'POST',
                 body: {
@@ -136,7 +136,7 @@ export const storiesApi = createApi({
 
                 return [{ type: 'StoryNotes', id: storyId }];
             },
-            query: (storyId) => ({
+            query: storyId => ({
                 url: '',
                 method: 'POST',
                 body: {
@@ -190,7 +190,7 @@ export const storiesApi = createApi({
                 return getMutationResult(response, ({ updateNote }) => updateNote);
             }
         }),
-        deleteNote: builder.mutation<string, { id: string; userId: string; storyId: string; }>({
+        deleteNote: builder.mutation<string, { id: string; userId: string; storyId: string }>({
             query: ({ id, userId }) => ({
                 url: '',
                 method: 'POST',

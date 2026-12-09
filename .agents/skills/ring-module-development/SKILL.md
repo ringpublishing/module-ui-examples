@@ -367,6 +367,8 @@ import { ThemeConfig } from '@ringpublishing/mui-components';
 
 Choose the mode according to the module's supported theme behavior. Use the component documentation for component-specific props and variants.
 
+The theme sets text in Inter and leaves loading it to the application: import the weights 300 to 700 of `@fontsource/inter` once, in the entry file. `ThemeConfig` renders its children once they have loaded, at most 2 seconds after it mounts. Take icons from `lucide-react`, the set the Ring components draw with; under `ThemeConfig` a lucide icon gets the design system's size and stroke, and the MUI palette names in `color`.
+
 ### MUI X license
 
 If the module uses Ring components built on MUI X Pro, initialize the license supplied by the platform when running inside Ring. For standalone development, use the licensing setup required by the MUI X package and your project agreement.

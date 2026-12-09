@@ -33,7 +33,7 @@ While the Story Browser is open, it registers three tools with `RingSDK.api.webM
 - `search_stories` finds stories by a phrase and, optionally, a publication status, without changing the list;
 - `filter_stories` sets the publication status filter of the story list.
 
-In a story's detail, **Ask Ring Chat** is shown only while Ring Chat is available in the module (`isAvailable` of `RingSDK.api.chat.getState()`, followed with `onStateChange()`). It calls `RingSDK.api.chat.appendMessage()` with a question about the story and `send: true`. Ring Chat opens and sends the question as the user's message; its agent reads the story with `read_story` and answers. The user can go on with the conversation in the chat: "find similar stories", "show only published ones".
+In a story's detail, **Ask Ring Chat** is enabled only while Ring Chat is available in the module (`isAvailable` of `RingSDK.api.chat.getState()`, followed with `onStateChange()`); otherwise it is disabled and its tooltip says why. It calls `RingSDK.api.chat.appendMessage()` with a question about the story and `send: true`. Ring Chat opens and sends the question as the user's message; its agent reads the story with `read_story` and answers. The user can go on with the conversation in the chat: "find similar stories", "show only published ones".
 
 ```ts
 await RingSDK.api.chat.appendMessage({

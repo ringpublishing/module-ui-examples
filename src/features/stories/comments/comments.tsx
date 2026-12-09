@@ -34,8 +34,10 @@ const DEMO_COMMENTS: CommentsProps['initialComments'] = [
 ];
 
 const Comments = (): ReactElement => {
-    const { storyId = '' } = useParams<{ storyId: string; }>();
-    const [demoCommentsHidden, setDemoCommentsHidden] = useState(false);
+    const { storyId = '' } = useParams<{ storyId: string }>();
+    // The story whose demo comments gave way to a comment added here; any other story still shows them.
+    const [demoCommentsHiddenFor, setDemoCommentsHiddenFor] = useState<string>();
+    const demoCommentsHidden = demoCommentsHiddenFor === storyId;
     const {
         data: notes = [],
         isFetching: areNotesFetching,
@@ -51,10 +53,6 @@ const Comments = (): ReactElement => {
             .then(({ user }) => setUserId(user.userId))
             .catch(() => setUserId(undefined));
     }, []);
-
-    useEffect(() => {
-        setDemoCommentsHidden(false);
-    }, [storyId]);
 
     const handleRefresh = useCallback(async (): Promise<void> => {
         await refetchNotes();
@@ -72,8 +70,8 @@ const Comments = (): ReactElement => {
             });
 
             if (result?.action === 'commentAdded') {
-                setDemoCommentsHidden(true);
-                await new Promise((resolve) => setTimeout(resolve, 300));
+                setDemoCommentsHiddenFor(storyId);
+                await new Promise(resolve => setTimeout(resolve, 300));
                 await refetchNotes();
             }
         } catch {
@@ -103,7 +101,7 @@ const Comments = (): ReactElement => {
         ]);
     }, [areNotesFetching, handleAddComment, handleRefresh]);
 
-    useEffect(() => () => {
+    useEffect(() => (): void => {
         void RingSDK.api.topBar.setActions([]);
     }, []);
 
@@ -112,7 +110,14 @@ const Comments = (): ReactElement => {
     }
 
     if (areNotesError) {
-        return <Alert severity="error" sx={{ m: 3 }}>Could not load comments for story {storyId}.</Alert>;
+        return (
+            <Alert severity="error" sx={{ m: 3 }}>
+                Could not load comments for story
+                {' '}
+                {storyId}
+                .
+            </Alert>
+        );
     }
 
     const handleUpdate: OnUpdateType = async (id, text, api): Promise<void> => {
@@ -166,7 +171,7 @@ const Comments = (): ReactElement => {
     };
 
     const comments: CommentsProps['initialComments'] = notes.length > 0 || demoCommentsHidden
-        ? notes.map((note) => ({
+        ? notes.map(note => ({
             id: note.id,
             text: note.text,
             creationTime: note.system.creationTime,

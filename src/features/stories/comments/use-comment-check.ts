@@ -61,7 +61,7 @@ export function useCommentCheck(): CommentCheckRun {
         } catch (failure) {
             // A failed run rejects with its error. Stop rejects too, with the signal's reason, which is nothing to show.
             // 404: Ring Agents has no such hook for the module.
-            if ((failure as { status?: unknown; } | null)?.status === 404) {
+            if ((failure as { status?: unknown } | null)?.status === 404) {
                 setMissing(true);
             } else if (!signal.aborted) {
                 setError(failure instanceof Error ? failure.message : String(failure));
@@ -74,7 +74,7 @@ export function useCommentCheck(): CommentCheckRun {
     // Aborting the signal cancels the run in Ring Agents, not only the request.
     const stop = (): void => controller.current?.abort();
 
-    useEffect(() => () => controller.current?.abort(), []);
+    useEffect(() => (): void => controller.current?.abort(), []);
 
     return { check, error, isRunning, missing, result, stop };
 }

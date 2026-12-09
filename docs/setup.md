@@ -28,7 +28,7 @@ The `openApp` calls open routes of this same module, so the example reads its ow
 
 The module only behaves like a module when Ring Publishing serves it: outside the platform `RingSDK` is not on the page and `/_api` has nothing to resolve against. Local development therefore goes through a **Ring Accelerator dev tunnel**. A development variant of the module's vhost forwards its traffic to the Vite dev server on your machine, while UI Proxy, `RingSDK` and `/_api` stay in front of it.
 
-You need Node.js 24 and a development variant with **Upstream type: Dev tunnel** on the vhost configured as the Module Application endpoint. The `/ring-module-local-development` skill covers creating the variant, routing your browser to it and troubleshooting. The canonical guide is [Develop a module UI on your own machine](https://developer.ringpublishing.com/howto/build-a-module/develop-locally.html).
+You need Node.js 26 and a development variant with **Upstream type: Dev tunnel** on the vhost configured as the Module Application endpoint. The `/ring-module-local-development` skill covers creating the variant, routing your browser to it and troubleshooting. The canonical guide is [Develop a module UI on your own machine](https://developer.ringpublishing.com/howto/build-a-module/develop-locally.html).
 
 ```bash
 npm install

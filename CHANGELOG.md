@@ -1,6 +1,13 @@
 # CHANGELOG
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## 0.6.0 - 2026-12-09
+### Changed
+- [@rmusial2]: The example uses `@ringpublishing/mui-components` 2 and its redesigned look.
+- [@rmusial2]: Node.js 26, TypeScript 6 and ESLint 10 with `@ringieraxelspringer/eslint-config` 26.
+### Security
+- [@rmusial2]: Dependencies updated to fix all known vulnerabilities.
+
 ## 0.5.0 - 2026-12-07
 ### Added
 - [@rmusial2]: The `example-module-agents` plugin: the `check-comment` hook and its agent, installed in the Ring Agents panel from this repository.

@@ -6,10 +6,10 @@ export const useRingChatAvailable = (): boolean => {
     const [isAvailable, setIsAvailable] = useState(false);
 
     useEffect(() => {
-        const stop = RingSDK.api.chat.onStateChange((state) => setIsAvailable(state.isAvailable));
+        const stop = RingSDK.api.chat.onStateChange(state => setIsAvailable(state.isAvailable));
 
         RingSDK.api.chat.getState()
-            .then((state) => setIsAvailable(state.isAvailable))
+            .then(state => setIsAvailable(state.isAvailable))
             .catch(() => setIsAvailable(false));
 
         return stop;

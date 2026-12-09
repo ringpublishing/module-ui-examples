@@ -1,7 +1,6 @@
-import Comment from '@mui/icons-material/Comment';
-import SmartToyOutlined from '@mui/icons-material/SmartToyOutlined';
-import { CircularProgress, Stack } from '@mui/material';
+import { CircularProgress, Stack, useTheme } from '@mui/material';
 import { Detail, type DetailDescriptionItem } from '@ringpublishing/mui-components';
+import { Bot, MessageSquare } from 'lucide-react';
 import type { ReactElement } from 'react';
 import { getStoryOpenAppPath } from '../../../../routes/routes.js';
 import { useGetStoryDetailQuery } from '../../shared/stories-api.js';
@@ -32,6 +31,7 @@ const StoryDetail = ({ storyId, onClose }: StoryDetailProps): ReactElement => {
         skip: !storyId
     });
     const isRingChatAvailable = useRingChatAvailable();
+    const theme = useTheme();
 
     // Asks Ring Chat about the story in the user's name: the chat opens and answers, and its agent reads the story
     // with the page's tool `read_story`.
@@ -65,13 +65,13 @@ const StoryDetail = ({ storyId, onClose }: StoryDetailProps): ReactElement => {
     const descriptionItems: DetailDescriptionItem[] = story
         ? [
             {
-                sectionTitle: 'PUBLICATION DATA',
+                sectionTitle: 'Publication data',
                 fields: [
                     { name: 'Publication status', value: story.publication?.status ?? 'NEW' }
                 ]
             },
             {
-                sectionTitle: 'SYSTEM INFO',
+                sectionTitle: 'System info',
                 fields: [
                     { name: 'Identifier (UUID)', value: story.id }
                 ]
@@ -90,9 +90,16 @@ const StoryDetail = ({ storyId, onClose }: StoryDetailProps): ReactElement => {
             descriptionItems={descriptionItems}
             bottomActions={story
                 ? [
-                    { name: 'Comments', icon: <Comment />, onClick: openComments },
-                    // Only where Ring Chat is available: a module without a chat channel does not offer it.
-                    ...(isRingChatAvailable ? [{ name: 'Ask Ring Chat', icon: <SmartToyOutlined />, onClick: askRingChat }] : [])
+                    { name: 'Comments', icon: <MessageSquare />, onClick: openComments },
+                    // Disabled, with the reason in a tooltip, where Ring Chat is not available. Detail draws the action in
+                    // the text colour, so the icon alone carries the theme's AI colour, and only while it can be used.
+                    {
+                        name: 'Ask Ring Chat',
+                        icon: <Bot color={isRingChatAvailable ? theme.palette.ai.main : undefined} />,
+                        onClick: askRingChat,
+                        disabled: !isRingChatAvailable,
+                        disabledReason: 'Ring Chat is not available in this module.'
+                    }
                 ]
                 : []}
         />

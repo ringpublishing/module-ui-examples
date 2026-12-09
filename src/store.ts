@@ -5,6 +5,6 @@ export const store = configureStore({
     reducer: {
         [storiesApi.reducerPath]: storiesApi.reducer
     },
-    middleware: (getDefaultMiddleware) =>
+    middleware: getDefaultMiddleware =>
         getDefaultMiddleware().concat(storiesApi.middleware)
 });
